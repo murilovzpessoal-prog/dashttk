@@ -2,20 +2,58 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const root = __dirname;
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' };
+const root = path.resolve(__dirname);
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = '0.0.0.0';
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.json': 'application/json; charset=utf-8',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+};
 
 http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://localhost');
-  let p = decodeURIComponent(u.pathname);
-  // Emula o otimizador de imagens do Next.js (/_next/image?url=/arquivo.jpg)
-  if (p === '/_next/image' && u.searchParams.get('url')) p = u.searchParams.get('url');
+  let p;
+  try {
+    const u = new URL(req.url || '/', 'http://localhost');
+    p = decodeURIComponent(u.pathname);
+    // Emula o otimizador de imagens do Next.js (/_next/image?url=/arquivo.jpg)
+    if (p === '/_next/image' && u.searchParams.get('url')) {
+      p = u.searchParams.get('url');
+    }
+  } catch {
+    res.writeHead(400);
+    return res.end('Bad request');
+  }
+
   if (p === '/') p = '/index.html';
-  const file = path.join(root, p);
-  if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
+  const normalized = p.startsWith('/') ? `.${p}` : p;
+  const file = path.resolve(root, normalized);
+  if (file !== root && !file.startsWith(root + path.sep)) {
+    res.writeHead(403);
+    return res.end('Forbidden');
+  }
+
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+    if (err) {
+      res.writeHead(404);
+      return res.end('Not found');
+    }
+    res.writeHead(200, {
+      'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    });
     res.end(data);
   });
-}).listen(8080, () => console.log('Servidor em http://localhost:8080'));
+}).listen(PORT, HOST, () => {
+  console.log(`Server running at http://${HOST}:${PORT}`);
+});
