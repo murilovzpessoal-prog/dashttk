@@ -150,8 +150,10 @@
 
   function formatDate(year, month0, day, locale) {
     const loc = locale || getMarket().locale;
+    // Official TikTok Shop UK & US both render dates in "Jan 30, 2026" style
+    const dateLoc = loc === 'en-GB' ? 'en-US' : loc;
     try {
-      return new Intl.DateTimeFormat(loc, {
+      return new Intl.DateTimeFormat(dateLoc, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -255,6 +257,26 @@
     if (raw === 'R$') return currency.symbol;
     if (raw === 'R$ ') return currency.symbol + (currency.spaceAfter ? ' ' : '');
     if (raw === 'R$\u00a0') return currency.symbol + (currency.spaceAfter ? '\u00a0' : '');
+
+    // 1.5 Context-aware split multi-line labels for official English (US & UK) terminology
+    if ((market.dictKey === 'en-US' || market.dictKey === 'en-GB') && parentEl && parentEl.childNodes) {
+      if (raw === 'Itens vendidos') {
+        const hasAttrSibling = Array.from(parentEl.childNodes).some((ch) => {
+          if (ch.nodeType !== 3) return false;
+          const orig = originalTextMap.get(ch) || ch.nodeValue || '';
+          return orig.trim() === 'atribuídos';
+        });
+        if (hasAttrSibling) return 'Attr. items';
+      }
+      if (raw === 'Comissão') {
+        const hasEstSibling = Array.from(parentEl.childNodes).some((ch) => {
+          if (ch.nodeType !== 3) return false;
+          const orig = originalTextMap.get(ch) || ch.nodeValue || '';
+          return orig.trim() === 'estimada';
+        });
+        if (hasEstSibling) return 'Est.';
+      }
+    }
 
     // 2. Exact dictionary match (including exact whitespace preservation)
     if (Object.prototype.hasOwnProperty.call(exact, raw)) {
@@ -494,12 +516,20 @@
         return leadSpace + pctMatch[1] + formatNumber(val, decs, decs, numLocale) + '%' + trailSpace;
       }
 
-      // Compact numbers: "17,1k", "100,0K", "380,4K", "1,2 mi"
-      const compactMatch = /^(\d{1,3}(?:\.\d{3})*,\d+|\d+,\d+)(\s*mi|[kK])$/.exec(trimmed);
+      // Compact numbers: "17,1k", "5,0K", "100,0K", "380,4K", "1,3 mi", "1,3M"
+      const compactMatch = /^(\d{1,3}(?:\.\d{3})*,\d+|\d+,\d+)(\s*mi|[kKmM])$/.exec(trimmed);
       if (compactMatch) {
         const val = parseBrNumber(compactMatch[1]);
-        const decs = (compactMatch[1].split(',')[1] || '').length;
-        const unit = compactMatch[2].trim() === 'mi' ? (patterns.compactMillion || 'M') : compactMatch[2];
+        const isEn = numLocale.startsWith('en-');
+        const isWhole = Math.abs(val - Math.round(val)) < 1e-6;
+        const decs = isEn && isWhole ? 0 : (compactMatch[1].split(',')[1] || '').length;
+        const rawUnit = compactMatch[2].trim();
+        const unit =
+          rawUnit === 'mi' || rawUnit === 'M' || rawUnit === 'm'
+            ? (patterns.compactMillion || 'M')
+            : isEn
+            ? 'K'
+            : compactMatch[2];
         return leadSpace + formatNumber(val, decs, decs, numLocale) + unit + trailSpace;
       }
 
@@ -1040,6 +1070,18 @@
     renderModal();
   }
 
+  function notifyChange() {
+    try {
+      global.dispatchEvent(
+        new CustomEvent('dashttk-i18n-change', {
+          detail: { market: getMarket(), currency: getCurrency() },
+        })
+      );
+    } catch {
+      // Ignore if CustomEvent unavailable
+    }
+  }
+
   function setMarket(marketId, keepCurrency) {
     const cfg = getConfig();
     const target = cfg.MARKETS.find((m) => m.id === marketId);
@@ -1049,6 +1091,7 @@
       currentCurrencyCode = target.defaultCurrency;
     }
     savePreferences();
+    notifyChange();
     applyAll();
   }
 
@@ -1057,6 +1100,7 @@
     if (!cfg.CURRENCIES[currencyCode]) return;
     currentCurrencyCode = currencyCode;
     savePreferences();
+    notifyChange();
     applyAll();
   }
 
@@ -1110,6 +1154,63 @@
 
       @media (max-width: 390px) {
         .dashttk-home-gmv-val {
+          font-size: 18px !important;
+        }
+      }
+
+      /* Official UK & US Home "Performance data" 3-column layout */
+      .dashttk-en-perf-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .dashttk-en-perf-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .dashttk-en-perf-col-1 {
+        flex: 0.94 1 0%;
+      }
+
+      .dashttk-en-perf-col-2 {
+        flex: 1.12 1 0%;
+      }
+
+      .dashttk-en-perf-col-3 {
+        flex: 0.98 1 0%;
+      }
+
+      .dashttk-en-perf-label {
+        font-size: 13px;
+        line-height: 1.3;
+        font-weight: 400;
+        white-space: nowrap;
+        margin-bottom: 6px;
+        color: #75767b;
+      }
+
+      html.tiktok-dark .dashttk-en-perf-label {
+        color: #9a9a9e;
+      }
+
+      .dashttk-en-perf-val {
+        font-size: 20px;
+        line-height: 1.18;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 375px) {
+        .dashttk-en-perf-label {
+          font-size: 12px;
+        }
+        .dashttk-en-perf-val {
           font-size: 18px !important;
         }
       }
@@ -1585,6 +1686,7 @@
     const boot = () => {
       injectStyles();
       setupContentEditableBridge();
+      notifyChange();
       applyAll();
       startObserver();
       // Second pass after React finishes hydrating initial spinner
