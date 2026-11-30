@@ -1481,6 +1481,99 @@
         from { transform: translateY(16px); opacity: 0; }
         to { transform: translateY(0); opacity: 1; }
       }
+
+      /* Dark Mode support for Language & Currency Selector Modal */
+      html.tiktok-dark .dashttk-i18n-backdrop {
+        background: rgba(0, 0, 0, 0.72);
+      }
+      html.tiktok-dark .dashttk-i18n-modal {
+        background: #1c1c1e;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        border: 1px solid #2c2c2e;
+      }
+      html.tiktok-dark .dashttk-i18n-header,
+      html.tiktok-dark .dashttk-i18n-controls,
+      html.tiktok-dark .dashttk-i18n-currency-section,
+      html.tiktok-dark .dashttk-i18n-footer {
+        border-color: #2c2c2e;
+      }
+      html.tiktok-dark .dashttk-i18n-header-icon {
+        background: #2c2c2e;
+        color: #f5f5f7;
+      }
+      html.tiktok-dark .dashttk-i18n-title,
+      html.tiktok-dark .dashttk-i18n-country {
+        color: #f5f5f7;
+      }
+      html.tiktok-dark .dashttk-i18n-subtitle,
+      html.tiktok-dark .dashttk-i18n-lang,
+      html.tiktok-dark .dashttk-i18n-notice,
+      html.tiktok-dark .dashttk-i18n-currency-label,
+      html.tiktok-dark .dashttk-i18n-close {
+        color: #9a9a9e;
+      }
+      html.tiktok-dark .dashttk-i18n-close:hover {
+        background: #2c2c2e;
+        color: #ffffff;
+      }
+      html.tiktok-dark .dashttk-i18n-search {
+        background: #262628;
+        border-color: #38383a;
+        color: #f5f5f7;
+      }
+      html.tiktok-dark .dashttk-i18n-search:focus {
+        background: #1c1c1e;
+        border-color: #fe2c55;
+      }
+      html.tiktok-dark .dashttk-i18n-tab {
+        background: #262628;
+        border-color: #38383a;
+        color: #b0b0b5;
+      }
+      html.tiktok-dark .dashttk-i18n-tab:hover {
+        border-color: #4a4a4e;
+        color: #ffffff;
+      }
+      html.tiktok-dark .dashttk-i18n-tab.is-active {
+        background: #f5f5f7;
+        border-color: #f5f5f7;
+        color: #121212;
+      }
+      html.tiktok-dark .dashttk-i18n-item:hover {
+        background: #262628;
+      }
+      html.tiktok-dark .dashttk-i18n-item.is-active {
+        background: rgba(254, 44, 85, 0.16);
+        border-color: rgba(254, 44, 85, 0.45);
+      }
+      html.tiktok-dark .dashttk-i18n-cur-badge {
+        background: #2c2c2e;
+        color: #d1d1d6;
+      }
+      html.tiktok-dark .dashttk-i18n-item.is-active .dashttk-i18n-cur-badge {
+        background: rgba(254, 44, 85, 0.25);
+        color: #ff6b86;
+      }
+      html.tiktok-dark .dashttk-i18n-currency-section {
+        background: #161618;
+      }
+      html.tiktok-dark .dashttk-i18n-footer {
+        background: #1c1c1e;
+      }
+      html.tiktok-dark .dashttk-i18n-cur-btn {
+        background: #262628;
+        border-color: #38383a;
+        color: #e5e5ea;
+      }
+      html.tiktok-dark .dashttk-i18n-cur-btn:hover {
+        background: #323236;
+        border-color: #4a4a4e;
+      }
+      html.tiktok-dark .dashttk-i18n-cur-btn.is-active {
+        background: #fe2c55;
+        border-color: #fe2c55;
+        color: #ffffff;
+      }
     `;
     document.head.appendChild(style);
   }

@@ -4,7 +4,7 @@ const path = require('path');
 const root = __dirname;
 const outDir = path.join(root, 'dist');
 
-const STATIC_DIRS = ['_next', 'i18n'];
+const STATIC_DIRS = ['_next', 'i18n', 'assets'];
 const STATIC_EXTS = new Set([
   '.html',
   '.png',
