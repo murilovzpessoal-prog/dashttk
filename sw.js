@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'dashttk-pwa-v1';
+const CACHE_NAME = 'dashttk-pwa-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -72,10 +72,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Dynamic app scripts (/i18n/, /pwa/, manifest): Network-first with cache fallback
+  // Dynamic app scripts (/i18n/, /pwa/, app page chunk, manifest): Network-first with cache fallback
   if (
     url.pathname.startsWith('/i18n/') ||
     url.pathname.startsWith('/pwa/') ||
+    url.pathname.startsWith('/_next/static/chunks/app/') ||
     url.pathname === '/manifest.webmanifest'
   ) {
     event.respondWith(
