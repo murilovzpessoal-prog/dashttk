@@ -1124,37 +1124,109 @@
         padding-left: 0 !important;
       }
 
+      /* Official BR (Real brasileiro) Home stats card matching screenshot */
+      .dashttk-br-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+
+      .dashttk-br-tabs {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        border-radius: 14px;
+        background: #f1f2f4;
+      }
+
+      html.tiktok-dark .dashttk-br-tabs {
+        background: #2a2a2a;
+      }
+
+      .dashttk-br-tab {
+        padding: 6px 16px;
+        border-radius: 11px;
+        font-size: 14px;
+        line-height: 1.25;
+        font-weight: 500;
+        color: #5c5e66;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      html.tiktok-dark .dashttk-br-tab {
+        color: #a0a0a5;
+      }
+
+      .dashttk-br-tab-active {
+        background: #ffffff;
+        color: #161823;
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      html.tiktok-dark .dashttk-br-tab-active {
+        background: #161616;
+        color: #ffffff;
+        border: 1px solid #3c3c3e;
+        box-shadow: none;
+      }
+
       .dashttk-home-gmv-row {
-        align-items: stretch !important;
+        display: flex;
+        align-items: flex-start !important;
+        justify-content: space-between;
+        gap: 12px;
       }
 
       .dashttk-home-gmv-col {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: flex-start !important;
+        align-items: flex-start;
+        flex: 1 1 0%;
+        min-width: 0;
       }
 
-      .dashttk-home-gmv-col-1 {
-        flex: 1.28 1 0%;
-      }
-
-      .dashttk-home-gmv-col-2 {
-        flex: 0.96 1 0%;
-      }
-
+      .dashttk-home-gmv-col-1,
+      .dashttk-home-gmv-col-2,
       .dashttk-home-gmv-col-3 {
-        flex: 1.06 1 0%;
+        flex: 1 1 0%;
+      }
+
+      .dashttk-home-gmv-label {
+        display: block;
+        font-size: 13.5px;
+        line-height: 1.35;
+        font-weight: 400;
+        color: #656871;
+        margin-bottom: 10px;
+      }
+
+      html.tiktok-dark .dashttk-home-gmv-label {
+        color: #9a9a9e;
       }
 
       .dashttk-home-gmv-val {
+        display: block;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
         line-height: 1.15;
         white-space: nowrap;
+        color: #161823;
+      }
+
+      html.tiktok-dark .dashttk-home-gmv-val {
+        color: #ffffff;
       }
 
       @media (max-width: 390px) {
         .dashttk-home-gmv-val {
-          font-size: 18px !important;
+          font-size: 19px !important;
         }
       }
 
