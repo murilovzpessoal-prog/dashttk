@@ -17,6 +17,7 @@ const types = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
@@ -49,9 +50,16 @@ http.createServer((req, res) => {
       res.writeHead(404);
       return res.end('Not found');
     }
-    res.writeHead(200, {
+    const headers = {
       'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream',
-    });
+    };
+    if (p === '/sw.js') {
+      headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+      headers['Service-Worker-Allowed'] = '/';
+    } else if (p === '/manifest.webmanifest') {
+      headers['Cache-Control'] = 'public, max-age=0, must-revalidate';
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 }).listen(PORT, HOST, () => {

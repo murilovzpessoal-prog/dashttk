@@ -4,7 +4,8 @@ const path = require('path');
 const root = __dirname;
 const outDir = path.join(root, 'dist');
 
-const STATIC_DIRS = ['_next', 'i18n', 'assets'];
+const STATIC_DIRS = ['_next', 'i18n', 'pwa', 'assets'];
+const EXTRA_ROOT_FILES = ['sw.js'];
 const STATIC_EXTS = new Set([
   '.html',
   '.png',
@@ -37,7 +38,7 @@ for (const dir of STATIC_DIRS) {
 for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
   if (!entry.isFile()) continue;
   const ext = path.extname(entry.name).toLowerCase();
-  if (STATIC_EXTS.has(ext)) {
+  if (STATIC_EXTS.has(ext) || EXTRA_ROOT_FILES.includes(entry.name)) {
     fs.copyFileSync(path.join(root, entry.name), path.join(outDir, entry.name));
   }
 }
