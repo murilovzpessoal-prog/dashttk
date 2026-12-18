@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'dashttk-pwa-v6';
+const CACHE_NAME = 'dashttk-pwa-v7';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -54,10 +54,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: Network-first with offline fallback to cached /index.html
+  // Navigation requests: Network-first (no-store) with offline fallback to cached /index.html
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-store' }))
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Dynamic app scripts (/i18n/, /pwa/, app page chunk, manifest): Network-first with cache fallback
+  // Dynamic app scripts (/i18n/, /pwa/, app page chunk, manifest): Network-first (no-store) with cache fallback
   if (
     url.pathname.startsWith('/i18n/') ||
     url.pathname.startsWith('/pwa/') ||
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/manifest.webmanifest'
   ) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-store' }))
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();

@@ -53,9 +53,17 @@ http.createServer((req, res) => {
     const headers = {
       'Content-Type': types[path.extname(file).toLowerCase()] || 'application/octet-stream',
     };
-    if (p === '/sw.js') {
+    if (
+      p === '/sw.js' ||
+      p === '/index.html' ||
+      p.startsWith('/i18n/') ||
+      p.startsWith('/pwa/') ||
+      p.startsWith('/_next/static/chunks/app/')
+    ) {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
-      headers['Service-Worker-Allowed'] = '/';
+      if (p === '/sw.js') {
+        headers['Service-Worker-Allowed'] = '/';
+      }
     } else if (p === '/manifest.webmanifest') {
       headers['Cache-Control'] = 'public, max-age=0, must-revalidate';
     }
