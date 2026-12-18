@@ -567,8 +567,7 @@
       if (compactMatch) {
         const val = parseBrNumber(compactMatch[1]);
         const isEn = numLocale.startsWith('en-');
-        const isWhole = Math.abs(val - Math.round(val)) < 1e-6;
-        const decs = isEn && isWhole ? 0 : (compactMatch[1].split(',')[1] || '').length;
+        const decs = (compactMatch[1].split(',')[1] || '').length;
         const rawUnit = compactMatch[2].trim();
         const unit =
           rawUnit === 'mi' || rawUnit === 'M' || rawUnit === 'm'
