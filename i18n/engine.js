@@ -5,18 +5,18 @@
   const STORAGE_CURRENCY = 'dashttk_i18n_currency';
 
   const PT_MONTHS = {
-    jan: 0,
-    fev: 1,
-    mar: 2,
-    abr: 3,
-    mai: 4,
-    jun: 5,
-    jul: 6,
-    ago: 7,
-    set: 8,
-    out: 9,
-    nov: 10,
-    dez: 11,
+    jan: 0, janeiro: 0,
+    fev: 1, fevereiro: 1,
+    mar: 2, 'março': 2, marco: 2,
+    abr: 3, abril: 3,
+    mai: 4, maio: 4,
+    jun: 5, junho: 5,
+    jul: 6, julho: 6,
+    ago: 7, agosto: 7,
+    set: 8, setembro: 8,
+    out: 9, outubro: 9,
+    nov: 10, novembro: 10,
+    dez: 11, dezembro: 11,
   };
 
   const PT_MONTH_BTN_SET = new Set([
@@ -253,10 +253,16 @@
 
     if (isDefaultAll) return raw;
 
-    // 1. Standalone currency symbol tokens ("R$", "R$ ", "R$\u00a0")
+    // 1. Standalone currency symbol tokens ("R$", "R$ ", "R$\u00a0", "+R$", "-R$", "Taxa de serviço: R$")
     if (raw === 'R$') return currency.symbol;
     if (raw === 'R$ ') return currency.symbol + (currency.spaceAfter ? ' ' : '');
     if (raw === 'R$\u00a0') return currency.symbol + (currency.spaceAfter ? '\u00a0' : '');
+    if (raw === '+R$') return '+' + currency.symbol;
+    if (raw === '-R$') return '-' + currency.symbol;
+    if (raw === 'Taxa de serviço: R$') {
+      const feeLabel = patterns.serviceFeePrefix || (market.dictKey === 'pt-BR' || market.dictKey === 'pt-PT' ? 'Taxa de serviço: ' : 'Service fee: ');
+      return feeLabel + currency.symbol;
+    }
 
     // 1.5 Context-aware split multi-line labels for official English (US & UK) terminology
     if ((market.dictKey === 'en-US' || market.dictKey === 'en-GB') && parentEl && parentEl.childNodes) {
@@ -362,8 +368,8 @@
       }
     }
 
-    // 5. Date Ranges: "10 de jun. de 2026 - 16 de jun. de 2026 (GMT-3)"
-    const rangeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3})\.?\s+de\s+(\d{4})\s*-\s*(\d{1,2})\s+de\s+([a-zç]{3})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
+    // 5. Date Ranges: "10 de jun. de 2026 - 16 de jun. de 2026 (GMT-3)" or full month names
+    const rangeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*-\s*(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
     if (rangeMatch) {
       const m1 = PT_MONTHS[rangeMatch[2].toLowerCase()];
       const m2 = PT_MONTHS[rangeMatch[5].toLowerCase()];
@@ -375,8 +381,21 @@
       }
     }
 
+    // 5.5 Date with time (Histórico de ganhos -> Pagamentos): "16 de dez de 2026, 09:00"
+    const dateTimeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4}),\s*(\d{2}):(\d{2})(?::(\d{2}))?$/i.exec(trimmed);
+    if (dateTimeMatch) {
+      const m1 = PT_MONTHS[dateTimeMatch[2].toLowerCase()];
+      if (typeof m1 === 'number') {
+        const d1 = formatDate(Number(dateTimeMatch[3]), m1, Number(dateTimeMatch[1]), market.locale);
+        const tm = dateTimeMatch[6]
+          ? `${dateTimeMatch[4]}:${dateTimeMatch[5]}:${dateTimeMatch[6]}`
+          : `${dateTimeMatch[4]}:${dateTimeMatch[5]}`;
+        return leadSpace + `${d1}, ${tm}` + trailSpace;
+      }
+    }
+
     // 6. Single Date with days: "1 de out. de 2026 (31 dias)"
-    const monthDaysMatch = /^(\d{1,2})\s+de\s+([a-zç]{3})\.?\s+de\s+(\d{4})\s*\((\d+)\s+dias\)$/i.exec(trimmed);
+    const monthDaysMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*\((\d+)\s+dias\)$/i.exec(trimmed);
     if (monthDaysMatch) {
       const m1 = PT_MONTHS[monthDaysMatch[2].toLowerCase()];
       if (typeof m1 === 'number') {
@@ -387,7 +406,7 @@
     }
 
     // 7. Single Date with optional GMT: "13 de set. de 2026 (GMT-3)"
-    const singleDateMatch = /^(\d{1,2})\s+de\s+([a-zç]{3})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
+    const singleDateMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
     if (singleDateMatch) {
       const m1 = PT_MONTHS[singleDateMatch[2].toLowerCase()];
       if (typeof m1 === 'number') {
@@ -397,11 +416,26 @@
       }
     }
 
-    // 8. "Termina em 17/09"
+    // 7.5 Day + Month without year (Histórico de ganhos -> Receita diária): "17 de dezembro"
+    const dayMonthMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?$/i.exec(trimmed);
+    if (dayMonthMatch) {
+      const m1 = PT_MONTHS[dayMonthMatch[2].toLowerCase()];
+      if (typeof m1 === 'number') {
+        const d1 = formatMonthDay(m1, Number(dayMonthMatch[1]), market.locale);
+        return leadSpace + d1 + trailSpace;
+      }
+    }
+
+    // 8. "Termina em 17/09" / "Começa em 04/12"
     const endsMatch = /^Termina em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
     if (endsMatch) {
       const d = formatMonthDay(Number(endsMatch[2]) - 1, Number(endsMatch[1]), market.locale);
       return leadSpace + (patterns.endsOn || 'Ends {date}').replace('{date}', d) + trailSpace;
+    }
+    const startsMatch = /^Começa em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
+    if (startsMatch) {
+      const d = formatMonthDay(Number(startsMatch[2]) - 1, Number(startsMatch[1]), market.locale);
+      return leadSpace + (patterns.startsOn || 'Starts {date}').replace('{date}', d) + trailSpace;
     }
 
     // 9. "Concluído por 29/10/20..."
@@ -574,7 +608,14 @@
   }
 
   function syncCurrencySpacing(textNode, canonical) {
-    if (canonical !== 'R$' && canonical !== 'R$ ' && canonical !== 'R$\u00a0') return;
+    if (
+      canonical !== 'R$' &&
+      canonical !== 'R$ ' &&
+      canonical !== 'R$\u00a0' &&
+      canonical !== '+R$' &&
+      canonical !== '-R$' &&
+      canonical !== 'Taxa de serviço: R$'
+    ) return;
     const parentEl = textNode.parentElement;
     if (!parentEl) return;
     const currency = getCurrency();
