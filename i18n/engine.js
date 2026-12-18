@@ -360,82 +360,85 @@
       return tpl.replace('{n}', '');
     }
 
-    // 4. Month Picker short buttons ("Jan" .. "Dez")
-    if (PT_MONTH_BTN_SET.has(trimmed) && parentEl && parentEl.tagName === 'BUTTON') {
-      const mIdx = PT_MONTHS[trimmed.toLowerCase()];
-      if (typeof mIdx === 'number') {
-        return formatMonthShort(mIdx, market.locale);
+    // 4-8. Date & month localization (only when display language is not pt-BR)
+    if (market.locale !== 'pt-BR') {
+      // 4. Month Picker short buttons ("Jan" .. "Dez")
+      if (PT_MONTH_BTN_SET.has(trimmed) && parentEl && parentEl.tagName === 'BUTTON') {
+        const mIdx = PT_MONTHS[trimmed.toLowerCase()];
+        if (typeof mIdx === 'number') {
+          return formatMonthShort(mIdx, market.locale);
+        }
       }
-    }
 
-    // 5. Date Ranges: "10 de jun. de 2026 - 16 de jun. de 2026 (GMT-3)" or full month names
-    const rangeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*-\s*(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
-    if (rangeMatch) {
-      const m1 = PT_MONTHS[rangeMatch[2].toLowerCase()];
-      const m2 = PT_MONTHS[rangeMatch[5].toLowerCase()];
-      if (typeof m1 === 'number' && typeof m2 === 'number') {
-        const d1 = formatDate(Number(rangeMatch[3]), m1, Number(rangeMatch[1]), market.locale);
-        const d2 = formatDate(Number(rangeMatch[6]), m2, Number(rangeMatch[4]), market.locale);
-        const tz = rangeMatch[7] ? ` (${market.gmtLabel})` : '';
-        return leadSpace + `${d1} - ${d2}${tz}` + trailSpace;
+      // 5. Date Ranges: "10 de jun. de 2026 - 16 de jun. de 2026 (GMT-3)" or full month names
+      const rangeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*-\s*(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
+      if (rangeMatch) {
+        const m1 = PT_MONTHS[rangeMatch[2].toLowerCase()];
+        const m2 = PT_MONTHS[rangeMatch[5].toLowerCase()];
+        if (typeof m1 === 'number' && typeof m2 === 'number') {
+          const d1 = formatDate(Number(rangeMatch[3]), m1, Number(rangeMatch[1]), market.locale);
+          const d2 = formatDate(Number(rangeMatch[6]), m2, Number(rangeMatch[4]), market.locale);
+          const tz = rangeMatch[7] ? ` (${market.gmtLabel})` : '';
+          return leadSpace + `${d1} - ${d2}${tz}` + trailSpace;
+        }
       }
-    }
 
-    // 5.5 Date with time (Histórico de ganhos -> Pagamentos): "16 de dez de 2026, 09:00"
-    const dateTimeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4}),\s*(\d{2}):(\d{2})(?::(\d{2}))?$/i.exec(trimmed);
-    if (dateTimeMatch) {
-      const m1 = PT_MONTHS[dateTimeMatch[2].toLowerCase()];
-      if (typeof m1 === 'number') {
-        const d1 = formatDate(Number(dateTimeMatch[3]), m1, Number(dateTimeMatch[1]), market.locale);
-        const tm = dateTimeMatch[6]
-          ? `${dateTimeMatch[4]}:${dateTimeMatch[5]}:${dateTimeMatch[6]}`
-          : `${dateTimeMatch[4]}:${dateTimeMatch[5]}`;
-        return leadSpace + `${d1}, ${tm}` + trailSpace;
+      // 5.5 Date with time (Histórico de ganhos -> Pagamentos): "16 de dez de 2026, 09:00"
+      const dateTimeMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4}),\s*(\d{2}):(\d{2})(?::(\d{2}))?$/i.exec(trimmed);
+      if (dateTimeMatch) {
+        const m1 = PT_MONTHS[dateTimeMatch[2].toLowerCase()];
+        if (typeof m1 === 'number') {
+          const d1 = formatDate(Number(dateTimeMatch[3]), m1, Number(dateTimeMatch[1]), market.locale);
+          const tm = dateTimeMatch[6]
+            ? `${dateTimeMatch[4]}:${dateTimeMatch[5]}:${dateTimeMatch[6]}`
+            : `${dateTimeMatch[4]}:${dateTimeMatch[5]}`;
+          return leadSpace + `${d1}, ${tm}` + trailSpace;
+        }
       }
-    }
 
-    // 6. Single Date with days: "1 de out. de 2026 (31 dias)"
-    const monthDaysMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*\((\d+)\s+dias\)$/i.exec(trimmed);
-    if (monthDaysMatch) {
-      const m1 = PT_MONTHS[monthDaysMatch[2].toLowerCase()];
-      if (typeof m1 === 'number') {
-        const d1 = formatDate(Number(monthDaysMatch[3]), m1, Number(monthDaysMatch[1]), market.locale);
-        const daysLabel = (patterns.days || '({n} days)').replace('{n}', formatNumber(Number(monthDaysMatch[4]), 0, 0, market.locale));
-        return leadSpace + `${d1} ${daysLabel}` + trailSpace;
+      // 6. Single Date with days: "1 de out. de 2026 (31 dias)"
+      const monthDaysMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})\s*\((\d+)\s+dias\)$/i.exec(trimmed);
+      if (monthDaysMatch) {
+        const m1 = PT_MONTHS[monthDaysMatch[2].toLowerCase()];
+        if (typeof m1 === 'number') {
+          const d1 = formatDate(Number(monthDaysMatch[3]), m1, Number(monthDaysMatch[1]), market.locale);
+          const daysLabel = (patterns.days || '({n} days)').replace('{n}', formatNumber(Number(monthDaysMatch[4]), 0, 0, market.locale));
+          return leadSpace + `${d1} ${daysLabel}` + trailSpace;
+        }
       }
-    }
 
-    // 7. Single Date with optional GMT: "13 de set. de 2026 (GMT-3)"
-    const singleDateMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
-    if (singleDateMatch) {
-      const m1 = PT_MONTHS[singleDateMatch[2].toLowerCase()];
-      if (typeof m1 === 'number') {
-        const d1 = formatDate(Number(singleDateMatch[3]), m1, Number(singleDateMatch[1]), market.locale);
-        const tz = singleDateMatch[4] ? ` (${market.gmtLabel})` : '';
-        return leadSpace + `${d1}${tz}` + trailSpace;
+      // 7. Single Date with optional GMT: "13 de set. de 2026 (GMT-3)"
+      const singleDateMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?\s+de\s+(\d{4})(\s*\(GMT[+-]?\d+\))?$/i.exec(trimmed);
+      if (singleDateMatch) {
+        const m1 = PT_MONTHS[singleDateMatch[2].toLowerCase()];
+        if (typeof m1 === 'number') {
+          const d1 = formatDate(Number(singleDateMatch[3]), m1, Number(singleDateMatch[1]), market.locale);
+          const tz = singleDateMatch[4] ? ` (${market.gmtLabel})` : '';
+          return leadSpace + `${d1}${tz}` + trailSpace;
+        }
       }
-    }
 
-    // 7.5 Day + Month without year (Histórico de ganhos -> Receita diária): "17 de dezembro"
-    const dayMonthMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?$/i.exec(trimmed);
-    if (dayMonthMatch) {
-      const m1 = PT_MONTHS[dayMonthMatch[2].toLowerCase()];
-      if (typeof m1 === 'number') {
-        const d1 = formatMonthDay(m1, Number(dayMonthMatch[1]), market.locale);
-        return leadSpace + d1 + trailSpace;
+      // 7.5 Day + Month without year (Histórico de ganhos -> Receita diária): "17 de dezembro"
+      const dayMonthMatch = /^(\d{1,2})\s+de\s+([a-zç]{3,10})\.?$/i.exec(trimmed);
+      if (dayMonthMatch) {
+        const m1 = PT_MONTHS[dayMonthMatch[2].toLowerCase()];
+        if (typeof m1 === 'number') {
+          const d1 = formatMonthDay(m1, Number(dayMonthMatch[1]), market.locale);
+          return leadSpace + d1 + trailSpace;
+        }
       }
-    }
 
-    // 8. "Termina em 17/09" / "Começa em 04/12"
-    const endsMatch = /^Termina em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
-    if (endsMatch) {
-      const d = formatMonthDay(Number(endsMatch[2]) - 1, Number(endsMatch[1]), market.locale);
-      return leadSpace + (patterns.endsOn || 'Ends {date}').replace('{date}', d) + trailSpace;
-    }
-    const startsMatch = /^Começa em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
-    if (startsMatch) {
-      const d = formatMonthDay(Number(startsMatch[2]) - 1, Number(startsMatch[1]), market.locale);
-      return leadSpace + (patterns.startsOn || 'Starts {date}').replace('{date}', d) + trailSpace;
+      // 8. "Termina em 17/09" / "Começa em 04/12"
+      const endsMatch = /^Termina em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
+      if (endsMatch) {
+        const d = formatMonthDay(Number(endsMatch[2]) - 1, Number(endsMatch[1]), market.locale);
+        return leadSpace + (patterns.endsOn || 'Ends {date}').replace('{date}', d) + trailSpace;
+      }
+      const startsMatch = /^Começa em\s+(\d{1,2})\/(\d{1,2})$/i.exec(trimmed);
+      if (startsMatch) {
+        const d = formatMonthDay(Number(startsMatch[2]) - 1, Number(startsMatch[1]), market.locale);
+        return leadSpace + (patterns.startsOn || 'Starts {date}').replace('{date}', d) + trailSpace;
+      }
     }
 
     // 9. "Concluído por 29/10/20..."
@@ -457,12 +460,21 @@
       return leadSpace + (patterns.level || 'Level {n}').replace('{n}', levelMatch[1]) + trailSpace;
     }
 
-    // 11. "R$ 33.448 GMV necessário para alcançar..."
+    // 11. "R$ 33.448 GMV necessário para alcançar..." / "R$ 1 GMV"
     const gmvNeedMatch = /^R\$\s*([\d.,]+)\s+GMV necessário para alcançar\.\.\.$/i.exec(trimmed);
     if (gmvNeedMatch) {
       const val = parseBrNumber(gmvNeedMatch[1]);
       const amt = formatMoney(val, 0, 0, numLocale, currency);
       return leadSpace + (patterns.gmvNeeded || '{amount} GMV needed to reach...').replace('{amount}', amt) + trailSpace;
+    }
+    const gmvShortMatch = /^R\$\s*([\d.,]+)\s+GMV$/i.exec(trimmed);
+    if (gmvShortMatch) {
+      const val = parseBrNumber(gmvShortMatch[1]);
+      if (Number.isFinite(val)) {
+        const decs = gmvShortMatch[1].includes(',') ? (gmvShortMatch[1].split(',')[1] || '').length : 0;
+        const amt = formatMoney(val, decs, decs, numLocale, currency);
+        return leadSpace + `${amt} GMV` + trailSpace;
+      }
     }
 
     // 12. "Desconto de R$ 1,00"
@@ -877,87 +889,111 @@
     const cfg = getConfig();
     const market = getMarket();
     const currency = getCurrency();
-    const dict = getDict(market);
-    const ui = dict.ui || {};
+    const isEn = market.dictKey === 'en-US' || market.dictKey === 'en-GB';
+    const isEs = market.dictKey === 'es-ES' || market.dictKey === 'es-MX';
 
-    const q = searchQuery.trim().toLowerCase();
-    const filteredMarkets = cfg.MARKETS.filter((m) => {
-      if (activeRegionTab !== 'all' && m.region !== activeRegionTab) return false;
-      if (!q) return true;
-      return (
-        m.countryNative.toLowerCase().includes(q) ||
-        m.countryEn.toLowerCase().includes(q) ||
-        m.languageNative.toLowerCase().includes(q) ||
-        m.defaultCurrency.toLowerCase().includes(q) ||
-        m.locale.toLowerCase().includes(q)
-      );
-    });
+    const copy = isEn
+      ? {
+          title: 'Country & language',
+          subtitle: 'Choose currency only (Portuguese text) or 100% local language',
+          close: 'Close',
+          brMeta: 'Default · Portuguese · R$ BRL',
+          ptModeLabel: 'Portuguese',
+          fullModePrefix: '100% ',
+          resetBtn: 'Reset to Brazil',
+          activeBrLabel: 'Active',
+        }
+      : isEs
+      ? {
+          title: 'País e idioma',
+          subtitle: 'Elige solo la moneda (texto en portugués) o 100% idioma local',
+          close: 'Cerrar',
+          brMeta: 'Predeterminado · Portugués · R$ BRL',
+          ptModeLabel: 'Texto Brasil',
+          fullModePrefix: '100% ',
+          resetBtn: 'Restaurar Brasil',
+          activeBrLabel: 'Activo',
+        }
+      : {
+          title: 'País e idioma',
+          subtitle: 'Use só a moeda com escrita Brasil ou mude 100% para o idioma do país',
+          close: 'Fechar',
+          brMeta: 'Padrão · Português · R$ BRL',
+          ptModeLabel: 'Escrita Brasil',
+          fullModePrefix: '100% ',
+          resetBtn: 'Voltar para Brasil',
+          activeBrLabel: 'Ativo',
+        };
 
-    const currencyList = Object.values(cfg.CURRENCIES);
+    const getCountryTitle = (m) =>
+      isEn ? m.countryEn || m.countryNative : isEs ? m.countryEs || m.countryNative : m.countryPt || m.countryNative;
 
-    const tabs = [
-      { id: 'all', label: ui.tabAll || 'Todos' },
-      { id: 'americas', label: ui.tabAmericas || 'Américas' },
-      { id: 'europe', label: ui.tabEurope || 'Europa' },
-      { id: 'asia', label: ui.tabAsia || 'Ásia' },
-    ];
+    const getCountryShort = (m) =>
+      isEn ? m.shortLabelEn || m.countryEn : isEs ? m.shortLabelEs || m.countryEs : m.shortLabelPt || m.countryPt;
 
-    const marketsHtml =
-      filteredMarkets.length === 0
-        ? `<div class="dashttk-i18n-empty">${escapeHtml(ui.noResults || 'Nenhum mercado encontrado.')}</div>`
-        : filteredMarkets
-            .map((m) => {
-              const isSelected = m.id === market.id;
-              const curObj = cfg.CURRENCIES[m.defaultCurrency];
-              const subName =
-                m.countryNative !== m.countryEn
-                  ? `${m.countryNative} · ${m.countryEn}`
-                  : m.countryNative;
-              return `
-                <button type="button" class="dashttk-i18n-item ${isSelected ? 'is-active' : ''}" data-market-id="${escapeHtml(m.id)}">
-                  <span class="dashttk-i18n-flag" aria-hidden="true">${m.flag}</span>
-                  <span class="dashttk-i18n-item-text">
-                    <span class="dashttk-i18n-country">${escapeHtml(subName)}</span>
-                    <span class="dashttk-i18n-lang">${escapeHtml(m.languageNative)}</span>
-                  </span>
-                  <span class="dashttk-i18n-meta">
-                    <span class="dashttk-i18n-cur-badge">${escapeHtml(m.defaultCurrency)} ${curObj ? escapeHtml(curObj.symbol) : ''}</span>
-                    ${
-                      isSelected
-                        ? `<svg class="dashttk-i18n-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
-                        : ''
-                    }
-                  </span>
-                </button>
-              `;
-            })
-            .join('');
+    const checkIcon = `<svg class="dashttk-i18n-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
-    const currenciesHtml = currencyList
-      .map((c) => {
-        const isActive = c.code === currency.code;
+    const cardsHtml = cfg.MARKETS.map((m) => {
+      const curObj = cfg.CURRENCIES[m.defaultCurrency];
+      const sym = curObj ? curObj.symbol : '';
+      const countryTitle = getCountryTitle(m);
+
+      // Brazil: single 1-tap default card
+      if (m.id === 'BR') {
+        const isBrActive = market.id === 'BR' && currency.code === 'BRL';
         return `
-          <button type="button" class="dashttk-i18n-cur-btn ${isActive ? 'is-active' : ''}" data-currency-code="${escapeHtml(c.code)}" title="${escapeHtml(c.name)}">
-            <span class="dashttk-i18n-cur-sym">${escapeHtml(c.symbol)}</span>
-            <span class="dashttk-i18n-cur-code">${escapeHtml(c.code)}</span>
+          <button type="button" class="dashttk-i18n-br-card ${isBrActive ? 'is-active' : ''}" data-select-market="BR" data-select-currency="BRL">
+            <span class="dashttk-i18n-flag" aria-hidden="true">${m.flag}</span>
+            <span class="dashttk-i18n-item-text">
+              <span class="dashttk-i18n-country">${escapeHtml(countryTitle)}</span>
+              <span class="dashttk-i18n-lang">${escapeHtml(copy.brMeta)}</span>
+            </span>
+            <span class="dashttk-i18n-meta">
+              ${isBrActive ? checkIcon : ''}
+            </span>
           </button>
         `;
-      })
-      .join('');
+      }
 
-    const tabsHtml = tabs
-      .map(
-        (t) => `
-          <button type="button" class="dashttk-i18n-tab ${activeRegionTab === t.id ? 'is-active' : ''}" data-region-tab="${escapeHtml(t.id)}">
-            ${escapeHtml(t.label)}
+      // US, UK, Spain: card with clickable country header (100% native) + 2 clear mode buttons
+      const isPtWithThisCur = market.id === 'BR' && currency.code === m.defaultCurrency;
+      const isFullNative = market.id === m.id && currency.code === m.defaultCurrency;
+      const isCardActive = isPtWithThisCur || isFullNative;
+      const shortName = getCountryShort(m);
+      const curDesc = curObj ? `${curObj.symbol} ${curObj.code}` : m.defaultCurrency;
+
+      return `
+        <div class="dashttk-i18n-country-card ${isCardActive ? 'is-active' : ''}">
+          <button type="button" class="dashttk-i18n-card-head" data-select-market="${escapeHtml(m.id)}" data-select-currency="${escapeHtml(m.defaultCurrency)}" title="${escapeHtml(copy.fullModePrefix + shortName)}">
+            <span class="dashttk-i18n-flag" aria-hidden="true">${m.flag}</span>
+            <span class="dashttk-i18n-item-text">
+              <span class="dashttk-i18n-country">${escapeHtml(countryTitle)}</span>
+              <span class="dashttk-i18n-lang">${escapeHtml(curDesc)} · ${escapeHtml(m.languageNative)}</span>
+            </span>
+            <span class="dashttk-i18n-meta">
+              ${isCardActive ? checkIcon : ''}
+            </span>
           </button>
-        `
-      )
-      .join('');
+          <div class="dashttk-i18n-mode-grid" role="group" aria-label="${escapeHtml(countryTitle)}">
+            <button type="button" class="dashttk-i18n-mode-btn ${isPtWithThisCur ? 'is-active' : ''}" data-select-market="BR" data-select-currency="${escapeHtml(m.defaultCurrency)}">
+              <span class="dashttk-i18n-mode-flag" aria-hidden="true">🇧🇷</span>
+              <span class="dashttk-i18n-mode-label">${escapeHtml(copy.ptModeLabel)} (${escapeHtml(sym)})</span>
+            </button>
+            <button type="button" class="dashttk-i18n-mode-btn ${isFullNative ? 'is-active' : ''}" data-select-market="${escapeHtml(m.id)}" data-select-currency="${escapeHtml(m.defaultCurrency)}">
+              <span class="dashttk-i18n-mode-flag" aria-hidden="true">${m.flag}</span>
+              <span class="dashttk-i18n-mode-label">${escapeHtml(copy.fullModePrefix + shortName)} (${escapeHtml(sym)})</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const showReset = market.id !== 'BR' || currency.code !== 'BRL';
 
     root.innerHTML = `
-      <div class="dashttk-i18n-backdrop" id="dashttk-i18n-backdrop" role="dialog" aria-modal="true" aria-label="${escapeHtml(ui.title || 'Idioma e região')}">
+      <div class="dashttk-i18n-backdrop" id="dashttk-i18n-backdrop" role="dialog" aria-modal="true" aria-label="${escapeHtml(copy.title)}">
         <div class="dashttk-i18n-modal" id="dashttk-i18n-modal">
+          <div class="dashttk-i18n-handle" aria-hidden="true"></div>
           <div class="dashttk-i18n-header">
             <div class="dashttk-i18n-header-left">
               <div class="dashttk-i18n-header-icon" aria-hidden="true">
@@ -968,11 +1004,11 @@
                 </svg>
               </div>
               <div>
-                <h3 class="dashttk-i18n-title">${escapeHtml(ui.title || 'Idioma e região')}</h3>
-                <p class="dashttk-i18n-subtitle">${escapeHtml(ui.subtitle || 'Mercados oficiais do TikTok Shop')}</p>
+                <h3 class="dashttk-i18n-title">${escapeHtml(copy.title)}</h3>
+                <p class="dashttk-i18n-subtitle">${escapeHtml(copy.subtitle)}</p>
               </div>
             </div>
-            <button type="button" class="dashttk-i18n-close" id="dashttk-i18n-close" aria-label="${escapeHtml(ui.close || 'Fechar')}">
+            <button type="button" class="dashttk-i18n-close" id="dashttk-i18n-close" aria-label="${escapeHtml(copy.close)}">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -980,47 +1016,20 @@
             </button>
           </div>
 
-          <div class="dashttk-i18n-controls">
-            <div class="dashttk-i18n-search-wrap">
-              <svg class="dashttk-i18n-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="text"
-                id="dashttk-i18n-search"
-                class="dashttk-i18n-search"
-                placeholder="${escapeHtml(ui.searchPlaceholder || 'Buscar país, idioma ou moeda...')}"
-                value="${escapeHtml(searchQuery)}"
-                autocomplete="off"
-              />
-            </div>
-            <div class="dashttk-i18n-tabs" role="tablist">
-              ${tabsHtml}
-            </div>
+          <div class="dashttk-i18n-cards-wrap" id="dashttk-i18n-list">
+            ${cardsHtml}
           </div>
 
-          <div class="dashttk-i18n-list" id="dashttk-i18n-list">
-            ${marketsHtml}
-          </div>
-
-          <div class="dashttk-i18n-currency-section">
-            <div class="dashttk-i18n-currency-header">
-              <span class="dashttk-i18n-currency-label">${escapeHtml(ui.currencyLabel || 'Moeda de exibição (independente)')}</span>
-              ${
-                market.id !== 'BR' || currency.code !== 'BRL'
-                  ? `<button type="button" class="dashttk-i18n-reset" id="dashttk-i18n-reset">${escapeHtml(ui.resetDefault || 'Restaurar padrão (BR)')}</button>`
-                  : ''
-              }
-            </div>
-            <div class="dashttk-i18n-currencies">
-              ${currenciesHtml}
-            </div>
-          </div>
-
-          <div class="dashttk-i18n-footer">
-            <p class="dashttk-i18n-notice">${escapeHtml(ui.demoNotice || '')}</p>
-          </div>
+          ${
+            showReset
+              ? `<div class="dashttk-i18n-footer-actions">
+                  <button type="button" class="dashttk-i18n-reset-full" id="dashttk-i18n-reset">
+                    <span>🇧🇷</span>
+                    <span>${escapeHtml(copy.resetBtn)}</span>
+                  </button>
+                </div>`
+              : `<div class="dashttk-i18n-bottom-pad"></div>`
+          }
         </div>
       </div>
     `;
@@ -1029,7 +1038,6 @@
     const backdrop = document.getElementById('dashttk-i18n-backdrop');
     const modal = document.getElementById('dashttk-i18n-modal');
     const closeBtn = document.getElementById('dashttk-i18n-close');
-    const searchInput = document.getElementById('dashttk-i18n-search');
     const resetBtn = document.getElementById('dashttk-i18n-reset');
 
     if (backdrop) {
@@ -1045,47 +1053,17 @@
     }
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        setMarket('BR', false);
+        setMarketAndCurrency('BR', 'BRL');
         renderModal();
       });
     }
-    if (searchInput) {
-      searchInput.addEventListener('input', (ev) => {
-        searchQuery = ev.target.value || '';
-        const pos = ev.target.selectionStart;
-        renderModal();
-        const nextInput = document.getElementById('dashttk-i18n-search');
-        if (nextInput) {
-          nextInput.focus();
-          if (typeof pos === 'number') {
-            nextInput.setSelectionRange(pos, pos);
-          }
-        }
-      });
-    }
 
-    root.querySelectorAll('[data-region-tab]').forEach((btn) => {
+    root.querySelectorAll('[data-select-market][data-select-currency]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeRegionTab = btn.getAttribute('data-region-tab') || 'all';
-        renderModal();
-      });
-    });
-
-    root.querySelectorAll('[data-market-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-market-id');
-        if (id) {
-          setMarket(id, false);
-          renderModal();
-        }
-      });
-    });
-
-    root.querySelectorAll('[data-currency-code]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const code = btn.getAttribute('data-currency-code');
-        if (code) {
-          setCurrency(code);
+        const mId = btn.getAttribute('data-select-market');
+        const cCode = btn.getAttribute('data-select-currency');
+        if (mId && cCode) {
+          setMarketAndCurrency(mId, cCode);
           renderModal();
         }
       });
@@ -1121,6 +1099,21 @@
     } catch {
       // Ignore if CustomEvent unavailable
     }
+  }
+
+  function setMarketAndCurrency(marketId, currencyCode) {
+    const cfg = getConfig();
+    const target = cfg.MARKETS.find((m) => m.id === marketId);
+    if (!target) return;
+    currentMarketId = target.id;
+    if (currencyCode && cfg.CURRENCIES[currencyCode]) {
+      currentCurrencyCode = currencyCode;
+    } else if (target.defaultCurrency && cfg.CURRENCIES[target.defaultCurrency]) {
+      currentCurrencyCode = target.defaultCurrency;
+    }
+    savePreferences();
+    notifyChange();
+    applyAll();
   }
 
   function setMarket(marketId, keepCurrency) {
@@ -1370,23 +1363,40 @@
         }
       }
 
+      .dashttk-i18n-handle {
+        width: 38px;
+        height: 4px;
+        border-radius: 9999px;
+        background: #d1d5db;
+        margin: 10px auto 2px;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 640px) {
+        .dashttk-i18n-handle {
+          display: none;
+        }
+      }
+
       .dashttk-i18n-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 16px 18px 12px;
+        gap: 12px;
+        padding: 14px 18px 14px;
         border-bottom: 1px solid #f1f2f4;
       }
 
       .dashttk-i18n-header-left {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
+        min-width: 0;
       }
 
       .dashttk-i18n-header-icon {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 10px;
         background: #f5f6f8;
         color: #161823;
@@ -1408,12 +1418,12 @@
         margin: 2px 0 0;
         font-size: 12px;
         color: #6b7280;
-        line-height: 1.2;
+        line-height: 1.3;
       }
 
       .dashttk-i18n-close {
-        width: 32px;
-        height: 32px;
+        width: 40px;
+        height: 40px;
         border: none;
         background: transparent;
         border-radius: 9999px;
@@ -1422,6 +1432,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        flex-shrink: 0;
         transition: background-color 0.15s, color 0.15s;
       }
 
@@ -1430,120 +1441,70 @@
         color: #111827;
       }
 
-      .dashttk-i18n-controls {
-        padding: 12px 18px 10px;
+      .dashttk-i18n-cards-wrap {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px 8px;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        border-bottom: 1px solid #f1f2f4;
       }
 
-      .dashttk-i18n-search-wrap {
-        position: relative;
+      .dashttk-i18n-br-card {
+        width: 100%;
+        min-height: 60px;
         display: flex;
         align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #e8e9ed;
+        border-radius: 14px;
+        background: #ffffff;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
       }
 
-      .dashttk-i18n-search-icon {
-        position: absolute;
-        left: 11px;
-        color: #9ca3af;
-        pointer-events: none;
+      .dashttk-i18n-br-card:hover {
+        background: #f9fafb;
+        border-color: #d6d8df;
       }
 
-      .dashttk-i18n-search {
-        width: 100%;
-        height: 36px;
-        padding: 0 12px 0 34px;
-        border-radius: 10px;
-        border: 1px solid #e5e7eb;
-        background: #f8f9fa;
-        font-size: 13px;
-        color: #161823;
-        outline: none;
+      .dashttk-i18n-br-card.is-active {
+        background: #fff5f7;
+        border-color: #fe2c55;
+      }
+
+      .dashttk-i18n-country-card {
+        border: 1px solid #e8e9ed;
+        border-radius: 14px;
+        background: #ffffff;
+        padding: 10px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         transition: border-color 0.15s, background-color 0.15s;
       }
 
-      .dashttk-i18n-search:focus {
+      .dashttk-i18n-country-card.is-active {
         border-color: #fe2c55;
-        background: #ffffff;
+        background: #fff9fa;
       }
 
-      .dashttk-i18n-tabs {
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        scrollbar-width: none;
-      }
-
-      .dashttk-i18n-tabs::-webkit-scrollbar {
-        display: none;
-      }
-
-      .dashttk-i18n-tab {
-        border: 1px solid #e5e7eb;
-        background: #ffffff;
-        color: #4b5563;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 5px 11px;
-        border-radius: 8px;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: all 0.15s;
-      }
-
-      .dashttk-i18n-tab:hover {
-        border-color: #d1d5db;
-        color: #161823;
-      }
-
-      .dashttk-i18n-tab.is-active {
-        background: #161823;
-        border-color: #161823;
-        color: #ffffff;
-      }
-
-      .dashttk-i18n-list {
-        flex: 1;
-        overflow-y: auto;
-        padding: 8px 12px;
-        min-height: 180px;
-        max-height: 320px;
-      }
-
-      .dashttk-i18n-empty {
-        text-align: center;
-        padding: 28px 12px;
-        font-size: 13px;
-        color: #9ca3af;
-      }
-
-      .dashttk-i18n-item {
+      .dashttk-i18n-card-head {
         width: 100%;
         display: flex;
         align-items: center;
-        gap: 11px;
-        padding: 9px 10px;
-        border: 1px solid transparent;
-        border-radius: 12px;
+        gap: 12px;
+        padding: 2px 2px;
+        border: none;
         background: transparent;
         text-align: left;
         cursor: pointer;
-        transition: background-color 0.14s, border-color 0.14s;
-      }
-
-      .dashttk-i18n-item:hover {
-        background: #f8f9fa;
-      }
-
-      .dashttk-i18n-item.is-active {
-        background: #fff1f3;
-        border-color: #fecdd6;
       }
 
       .dashttk-i18n-flag {
-        font-size: 22px;
+        font-size: 24px;
         line-height: 1;
         flex-shrink: 0;
       }
@@ -1556,9 +1517,10 @@
       }
 
       .dashttk-i18n-country {
-        font-size: 13.5px;
-        font-weight: 600;
+        font-size: 14.5px;
+        font-weight: 700;
         color: #161823;
+        line-height: 1.25;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1567,6 +1529,8 @@
       .dashttk-i18n-lang {
         font-size: 12px;
         color: #6b7280;
+        line-height: 1.3;
+        margin-top: 1px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1575,22 +1539,9 @@
       .dashttk-i18n-meta {
         display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
         flex-shrink: 0;
-      }
-
-      .dashttk-i18n-cur-badge {
-        font-size: 11px;
-        font-weight: 600;
-        color: #4b5563;
-        background: #f1f2f4;
-        padding: 2px 7px;
-        border-radius: 6px;
-      }
-
-      .dashttk-i18n-item.is-active .dashttk-i18n-cur-badge {
-        background: #ffe4e8;
-        color: #fe2c55;
+        min-width: 20px;
       }
 
       .dashttk-i18n-check {
@@ -1598,92 +1549,90 @@
         flex-shrink: 0;
       }
 
-      .dashttk-i18n-currency-section {
-        padding: 12px 18px 10px;
-        border-top: 1px solid #f1f2f4;
-        background: #fafafa;
-      }
-
-      .dashttk-i18n-currency-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      .dashttk-i18n-mode-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
-        margin-bottom: 8px;
       }
 
-      .dashttk-i18n-currency-label {
-        font-size: 11.5px;
-        font-weight: 600;
-        color: #4b5563;
-      }
-
-      .dashttk-i18n-reset {
-        border: none;
-        background: transparent;
-        color: #fe2c55;
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
-        padding: 2px 4px;
-      }
-
-      .dashttk-i18n-reset:hover {
-        text-decoration: underline;
-      }
-
-      .dashttk-i18n-currencies {
+      .dashttk-i18n-mode-btn {
+        min-height: 42px;
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .dashttk-i18n-cur-btn {
-        display: inline-flex;
         align-items: center;
-        gap: 4px;
-        padding: 4px 8px;
-        border-radius: 8px;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 10px;
         border: 1px solid #e5e7eb;
-        background: #ffffff;
+        background: #f7f8fa;
         color: #374151;
-        font-size: 11.5px;
+        font-size: 12.5px;
         font-weight: 600;
+        line-height: 1.2;
         cursor: pointer;
-        transition: all 0.14s;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: background-color 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
       }
 
-      .dashttk-i18n-cur-btn:hover {
+      .dashttk-i18n-mode-btn:hover {
+        background: #f0f1f5;
         border-color: #d1d5db;
-        background: #f9fafb;
+        color: #161823;
       }
 
-      .dashttk-i18n-cur-btn.is-active {
-        background: #fe2c55;
-        border-color: #fe2c55;
+      .dashttk-i18n-mode-btn:active {
+        transform: scale(0.98);
+      }
+
+      .dashttk-i18n-mode-btn.is-active {
+        background: #161823;
+        border-color: #161823;
         color: #ffffff;
       }
 
-      .dashttk-i18n-cur-sym {
-        font-weight: 700;
+      .dashttk-i18n-mode-flag {
+        font-size: 14px;
+        line-height: 1;
+        flex-shrink: 0;
       }
 
-      .dashttk-i18n-cur-code {
-        opacity: 0.85;
-        font-size: 10.5px;
+      .dashttk-i18n-mode-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
-      .dashttk-i18n-footer {
-        padding: 9px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      .dashttk-i18n-footer-actions {
+        padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid #f1f2f4;
         background: #ffffff;
       }
 
-      .dashttk-i18n-notice {
-        margin: 0;
-        font-size: 11px;
-        line-height: 1.4;
-        color: #6b7280;
+      .dashttk-i18n-reset-full {
+        width: 100%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f7f8fa;
+        color: #161823;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+      }
+
+      .dashttk-i18n-reset-full:hover {
+        background: #eff0f3;
+        border-color: #d1d5db;
+      }
+
+      .dashttk-i18n-bottom-pad {
+        height: calc(14px + env(safe-area-inset-bottom, 0px));
+        flex-shrink: 0;
       }
 
       @keyframes dashttkFadeIn {
@@ -1696,7 +1645,7 @@
         to { transform: translateY(0); opacity: 1; }
       }
 
-      /* Dark Mode support for Language & Currency Selector Modal */
+      /* Dark Mode support for Country & Language Selector Modal */
       html.tiktok-dark .dashttk-i18n-backdrop {
         background: rgba(0, 0, 0, 0.72);
       }
@@ -1705,11 +1654,13 @@
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
         border: 1px solid #2c2c2e;
       }
+      html.tiktok-dark .dashttk-i18n-handle {
+        background: #48484a;
+      }
       html.tiktok-dark .dashttk-i18n-header,
-      html.tiktok-dark .dashttk-i18n-controls,
-      html.tiktok-dark .dashttk-i18n-currency-section,
-      html.tiktok-dark .dashttk-i18n-footer {
+      html.tiktok-dark .dashttk-i18n-footer-actions {
         border-color: #2c2c2e;
+        background: #1c1c1e;
       }
       html.tiktok-dark .dashttk-i18n-header-icon {
         background: #2c2c2e;
@@ -1721,8 +1672,6 @@
       }
       html.tiktok-dark .dashttk-i18n-subtitle,
       html.tiktok-dark .dashttk-i18n-lang,
-      html.tiktok-dark .dashttk-i18n-notice,
-      html.tiktok-dark .dashttk-i18n-currency-label,
       html.tiktok-dark .dashttk-i18n-close {
         color: #9a9a9e;
       }
@@ -1730,63 +1679,43 @@
         background: #2c2c2e;
         color: #ffffff;
       }
-      html.tiktok-dark .dashttk-i18n-search {
+      html.tiktok-dark .dashttk-i18n-br-card,
+      html.tiktok-dark .dashttk-i18n-country-card {
+        background: #242426;
+        border-color: #343438;
+      }
+      html.tiktok-dark .dashttk-i18n-br-card:hover {
+        background: #2c2c30;
+        border-color: #46464c;
+      }
+      html.tiktok-dark .dashttk-i18n-br-card.is-active,
+      html.tiktok-dark .dashttk-i18n-country-card.is-active {
+        background: rgba(254, 44, 85, 0.14);
+        border-color: rgba(254, 44, 85, 0.65);
+      }
+      html.tiktok-dark .dashttk-i18n-mode-btn {
+        background: #1a1a1c;
+        border-color: #38383c;
+        color: #d1d1d6;
+      }
+      html.tiktok-dark .dashttk-i18n-mode-btn:hover {
+        background: #2e2e32;
+        border-color: #4a4a50;
+        color: #ffffff;
+      }
+      html.tiktok-dark .dashttk-i18n-mode-btn.is-active {
+        background: #fe2c55;
+        border-color: #fe2c55;
+        color: #ffffff;
+      }
+      html.tiktok-dark .dashttk-i18n-reset-full {
         background: #262628;
         border-color: #38383a;
         color: #f5f5f7;
       }
-      html.tiktok-dark .dashttk-i18n-search:focus {
-        background: #1c1c1e;
-        border-color: #fe2c55;
-      }
-      html.tiktok-dark .dashttk-i18n-tab {
-        background: #262628;
-        border-color: #38383a;
-        color: #b0b0b5;
-      }
-      html.tiktok-dark .dashttk-i18n-tab:hover {
-        border-color: #4a4a4e;
-        color: #ffffff;
-      }
-      html.tiktok-dark .dashttk-i18n-tab.is-active {
-        background: #f5f5f7;
-        border-color: #f5f5f7;
-        color: #121212;
-      }
-      html.tiktok-dark .dashttk-i18n-item:hover {
-        background: #262628;
-      }
-      html.tiktok-dark .dashttk-i18n-item.is-active {
-        background: rgba(254, 44, 85, 0.16);
-        border-color: rgba(254, 44, 85, 0.45);
-      }
-      html.tiktok-dark .dashttk-i18n-cur-badge {
-        background: #2c2c2e;
-        color: #d1d1d6;
-      }
-      html.tiktok-dark .dashttk-i18n-item.is-active .dashttk-i18n-cur-badge {
-        background: rgba(254, 44, 85, 0.25);
-        color: #ff6b86;
-      }
-      html.tiktok-dark .dashttk-i18n-currency-section {
-        background: #161618;
-      }
-      html.tiktok-dark .dashttk-i18n-footer {
-        background: #1c1c1e;
-      }
-      html.tiktok-dark .dashttk-i18n-cur-btn {
-        background: #262628;
-        border-color: #38383a;
-        color: #e5e5ea;
-      }
-      html.tiktok-dark .dashttk-i18n-cur-btn:hover {
+      html.tiktok-dark .dashttk-i18n-reset-full:hover {
         background: #323236;
         border-color: #4a4a4e;
-      }
-      html.tiktok-dark .dashttk-i18n-cur-btn.is-active {
-        background: #fe2c55;
-        border-color: #fe2c55;
-        color: #ffffff;
       }
     `;
     document.head.appendChild(style);
@@ -1819,6 +1748,7 @@
     closeSelector,
     setMarket,
     setCurrency,
+    setMarketAndCurrency,
     getMarket: () => getMarket(),
     getCurrency: () => getCurrency(),
     applyAll,

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'dashttk-pwa-v5';
+const CACHE_NAME = 'dashttk-pwa-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',
