@@ -460,6 +460,17 @@
       return leadSpace + (patterns.level || 'Level {n}').replace('{n}', levelMatch[1]) + trailSpace;
     }
 
+    // 10.5 "11 benefícios"
+    const benefitsMatch = /^(\d+)\s+benefícios$/i.exec(trimmed);
+    if (benefitsMatch) {
+      const tpl = market.dictKey === 'pt-BR' || market.dictKey === 'pt-PT'
+        ? '{n} benefícios'
+        : market.dictKey === 'es-ES' || market.dictKey === 'es-MX'
+          ? '{n} beneficios'
+          : '{n} benefits';
+      return leadSpace + tpl.replace('{n}', benefitsMatch[1]) + trailSpace;
+    }
+
     // 11. "R$ 33.448 GMV necessário para alcançar..." / "R$ 1 GMV"
     const gmvNeedMatch = /^R\$\s*([\d.,]+)\s+GMV necessário para alcançar\.\.\.$/i.exec(trimmed);
     if (gmvNeedMatch) {
