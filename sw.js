@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'dashttk-pwa-v16';
+const CACHE_NAME = 'dashttk-pwa-v18';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,7 @@ const CORE_ASSETS = [
   '/i18n/dictionaries-west.js',
   '/i18n/dictionaries-asia.js',
   '/i18n/engine.js',
+  '/accounts/manager.js',
   '/pwa/install.js',
 ];
 
